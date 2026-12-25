@@ -214,7 +214,7 @@ jobs:
             -I../common -DDX_TO_GL_ABSTRACTION -DGL_GLEXT_PROTOTYPES -DBINK_VIDEO -DTOGLES -DUSE_SDL=1 \
             -DPLATFORM_64BITS=1 -DANDROID=1 -D_ANDROID=1 -DLINUX=1 -D_LINUX=1 -DPOSIX=1 -D_POSIX=1 \
             -DGNUC -DNO_HOOK_MALLOC -DNO_MEMOVERRIDE_NEW_DELETE=1 -DNDEBUG \
-            -c ../tier0/vcrmode_posix.cpp -o /tmp/r2.o 2>&1 | head -20
+            -c tier0/vcrmode_posix.cpp -o /tmp/r2.o 2>&1 | head -25
           echo "=== real source exit: $? ==="
           echo "=== cstddef -> stddef.h trace ==="
           $CLANG --sysroot=$PWD/android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot \
