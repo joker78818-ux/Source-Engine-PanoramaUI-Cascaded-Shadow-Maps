@@ -129,6 +129,7 @@ jobs:
 
       - name: Debug configured android toolchain (aarch64)
         if: matrix.target == 'android-aarch64'
+        continue-on-error: true
         run: |
           echo "=== waf --zones (android) ==="
           ./waf --zones 2>&1 | grep -aiE "ndk|clang|gcc|android" | head -40
@@ -145,10 +146,27 @@ jobs:
 
       - name: Debug android-aarch64 build command
         if: matrix.target == 'android-aarch64'
+        continue-on-error: true
         run: |
           export ANDROID_NDK_HOME=$PWD/android-ndk-r19c/
           export NDK_HOME=$PWD/android-ndk-r19c/
           ./waf build -v 2>&1 | grep -a "clang" | head -8
+
+      - name: Probe android-aarch64 compile
+        if: matrix.target == 'android-aarch64'
+        continue-on-error: true
+        run: |
+          export ANDROID_NDK_HOME=$PWD/android-ndk-r19c/
+          export NDK_HOME=$PWD/android-ndk-r19c/
+          ./waf configure -T debug --android=aarch64,4.9,21 --togles --disable-warns --prefix=./output 2>&1 | tail -5
+          SYSROOT=android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot
+          CLANG=android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang++
+          echo "=== search paths ==="
+          printf 'int main(){return 0;}' > /tmp/probe.cpp
+          $CLANG -v -c /tmp/probe.cpp -o /tmp/probe.o 2>&1 | sed -n '/search starts here/,/End of search list/p' | head -25
+          echo "=== explicit isystem ==="
+          $CLANG --sysroot=$SYSROOT -isystem $SYSROOT/usr/include/ -c /tmp/probe.cpp -o /tmp/probe.o 2>&1 | head -10
+          echo "=== exit: $? ==="
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
