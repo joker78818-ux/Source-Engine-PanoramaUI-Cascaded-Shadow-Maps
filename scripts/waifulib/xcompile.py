@@ -214,10 +214,15 @@ class Android:
 
 	def system_stl(self):
 		# TODO: proper STL support
-		return [
+		paths = [
 			#os.path.abspath(os.path.join(self.ndk_home, 'sources', 'cxx-stl', 'system', 'include')),
 			os.path.abspath(os.path.join(self.ndk_home, 'sources', 'android', 'support', 'include'))
 		]
+		if self.ndk_rev >= ANDROID_NDK_UNIFIED_SYSROOT_MIN:
+			# r19+ ships the android support headers (stddef.h / float.h / stdint.h that
+			# provide size_t, ptrdiff_t, FLT_MAX, ...) inside the unified sysroot
+			paths.append(os.path.join(self.sysroot(), 'usr', 'include', 'android'))
+		return [p for p in paths if os.path.isdir(p)]
 
 	def libsysroot(self):
 		arch = self.arch
