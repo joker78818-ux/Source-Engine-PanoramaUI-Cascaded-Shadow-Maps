@@ -54,11 +54,19 @@ jobs:
           - target: windows-i386-dedicated
             build_cmd: |
               ./waf.bat configure -T release --build-games=cstrike -4 -d --disable-warns --prefix="./output"
-              ./waf.bat install -k
+              ./waf.bat build -k *>&1 | Out-File -FilePath "$env:TEMP\waf-build.log" -Encoding utf8
+              Write-Output "=== ERROR SUMMARY ==="
+              Get-Content "$env:TEMP\waf-build.log" | Select-String -Pattern "error C\d+|error LNK\d+|error:|fatal error|undefined reference" | ForEach-Object { ($_ -replace '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z\s*','') } | Group-Object | Sort-Object Count -Descending | Select-Object -First 200 | Format-Table Count,Name -Wrap | Out-String -Width 300 | Write-Output
+              Write-Output "=== LOG TAIL ==="
+              Get-Content "$env:TEMP\waf-build.log" -Tail 30
           - target: windows-amd64-dedicated
             build_cmd: |
               ./waf.bat configure -T release --build-games=cstrike -d --disable-warns --prefix="./output"
-              ./waf.bat install -k
+              ./waf.bat build -k *>&1 | Out-File -FilePath "$env:TEMP\waf-build.log" -Encoding utf8
+              Write-Output "=== ERROR SUMMARY ==="
+              Get-Content "$env:TEMP\waf-build.log" | Select-String -Pattern "error C\d+|error LNK\d+|error:|fatal error|undefined reference" | ForEach-Object { ($_ -replace '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z\s*','') } | Group-Object | Sort-Object Count -Descending | Select-Object -First 200 | Format-Table Count,Name -Wrap | Out-String -Width 300 | Write-Output
+              Write-Output "=== LOG TAIL ==="
+              Get-Content "$env:TEMP\waf-build.log" -Tail 30
           # - target: windows-i386
           #   build_cmd: |
           #     ./waf.bat configure -T release --build-games=cstrike -4 --enable-opus --disable-warns --prefix="./output"
@@ -66,7 +74,11 @@ jobs:
           - target: windows-amd64
             build_cmd: |
               ./waf.bat configure -T release --build-games=cstrike --enable-opus --disable-warns --prefix="./output"
-              ./waf.bat install -k
+              ./waf.bat build -k *>&1 | Out-File -FilePath "$env:TEMP\waf-build.log" -Encoding utf8
+              Write-Output "=== ERROR SUMMARY ==="
+              Get-Content "$env:TEMP\waf-build.log" | Select-String -Pattern "error C\d+|error LNK\d+|error:|fatal error|undefined reference" | ForEach-Object { ($_ -replace '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z\s*','') } | Group-Object | Sort-Object Count -Descending | Select-Object -First 200 | Format-Table Count,Name -Wrap | Out-String -Width 300 | Write-Output
+              Write-Output "=== LOG TAIL ==="
+              Get-Content "$env:TEMP\waf-build.log" -Tail 30
     name: Build ${{matrix.target}}
     runs-on: windows-latest
 

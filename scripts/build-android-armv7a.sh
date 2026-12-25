@@ -6,5 +6,11 @@ unzip android-ndk-r10e-linux-x86_64.zip
 export ANDROID_NDK_HOME=$PWD/android-ndk-r10e/
 export NDK_HOME=$PWD/android-ndk-r10e/
 ./waf configure -T debug --android=armeabi-v7a-hard,4.9,21 --togles --disable-warns --prefix=./output || { echo "=== config.log ==="; cat build/config.log; exit 1; }
-./waf build -k &&
-./waf install
+./waf build -k > /tmp/waf-build.log 2>&1
+st=$?
+echo "=== waf build exit: $st ==="
+echo "=== ERROR SUMMARY ==="
+grep -aiE "error c[0-9]+|error lnk[0-9]+|error:|fatal error|undefined reference" /tmp/waf-build.log | sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //' | sort | uniq -c | sort -rn | head -200
+echo "=== LOG TAIL ==="
+tail -30 /tmp/waf-build.log
+exit $st

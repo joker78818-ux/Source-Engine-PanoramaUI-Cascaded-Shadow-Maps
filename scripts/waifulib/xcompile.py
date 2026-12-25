@@ -231,6 +231,11 @@ class Android:
 
 	def sysroot(self):
 		if self.ndk_rev >= ANDROID_NDK_UNIFIED_SYSROOT_MIN:
+			# r19+ keeps the unified sysroot inside the LLVM toolchain directory; the
+			# top-level sysroot/ only carries headers (no usr/lib, no CRT objects)
+			toolchain_sysroot = os.path.join(self.gen_gcc_toolchain_path(), 'sysroot')
+			if os.path.isdir(toolchain_sysroot):
+				return toolchain_sysroot
 			return os.path.abspath(os.path.join(self.ndk_home, 'sysroot'))
 		else:
 			return self.libsysroot()
@@ -307,8 +312,11 @@ class Android:
 		if not self.is_clang():
 			ldflags += ['-lgcc']
 
-		if self.is_clang() or self.is_host():
-			ldflags += ['-stdlib=libc++' if self.is_clang() else '-stdlib=libstdc++']
+		if self.is_clang():
+			# link libc++ statically: the NDK ships no libc++.so for -lc++ to resolve
+			ldflags += ['-stdlib=libc++', '-static-libstdc++']
+		elif self.is_host():
+			ldflags += ['-stdlib=libstdc++']
 		if self.is_arm():
 			if self.arch == 'armeabi-v7a':
 				ldflags += ['-march=armv7-a']
@@ -357,8 +365,11 @@ def configure(conf):
 				os.path.abspath(os.path.join(android.ndk_home, 'sources', 'cxx-stl', 'llvm-libc++abi', 'include')),
 				os.path.abspath(os.path.join(android.ndk_home, 'sources', 'cxx-stl', 'llvm-libc++', 'libs', stlarch, 'include'))
 			]
-			conf.env.STLIBPATH += [os.path.abspath(os.path.join(android.ndk_home, 'sources','cxx-stl','llvm-libc++','libs',stlarch))]
-			conf.env.LDFLAGS += ['-lc++_static']
+			conf.env.STLIBPATH += [
+				os.path.abspath(os.path.join(android.ndk_home, 'sources','cxx-stl','llvm-libc++','libs',stlarch)),
+				os.path.abspath(os.path.join(android.ndk_home, 'sources','cxx-stl','llvm-libc++abi','libs',stlarch))
+			]
+			conf.env.LDFLAGS += ['-lc++_static', '-lc++abi']
 		else:
 			conf.env.INCLUDES += [
 				os.path.abspath(os.path.join(android.ndk_home, 'sources', 'cxx-stl', 'gnu-libstdc++', '4.9', 'include')),

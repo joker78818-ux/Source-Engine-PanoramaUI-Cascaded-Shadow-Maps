@@ -6,6 +6,12 @@ sudo apt-get update
 sudo apt-get install -y aptitude
 sudo aptitude install -y libopenal-dev:i386 g++-multilib gcc-multilib libpng-dev:i386 libjpeg-dev:i386 libfreetype6-dev:i386 libfontconfig1-dev:i386 libcurl4-gnutls-dev:i386 libsdl2-dev:i386 zlib1g-dev:i386 libbz2-dev:i386 libedit-dev:i386
 
-PKG_CONFIG_PATH=/usr/lib/i386-linux-gnu/pkgconfig ./waf configure -T debug --disable-warns --32bits --prefix=./output $* &&
-./waf build -k &&
-./waf install
+PKG_CONFIG_PATH=/usr/lib/i386-linux-gnu/pkgconfig ./waf configure -T debug --disable-warns --32bits --prefix=./output $* || { echo "=== config.log ==="; cat build/config.log; exit 1; }
+./waf build -k > /tmp/waf-build.log 2>&1
+st=$?
+echo "=== waf build exit: $st ==="
+echo "=== ERROR SUMMARY ==="
+grep -aiE "error c[0-9]+|error lnk[0-9]+|error:|fatal error|undefined reference" /tmp/waf-build.log | sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //' | sort | uniq -c | sort -rn | head -200
+echo "=== LOG TAIL ==="
+tail -30 /tmp/waf-build.log
+exit $st
