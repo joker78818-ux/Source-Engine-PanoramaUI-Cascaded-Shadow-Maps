@@ -126,7 +126,23 @@ jobs:
       - name: Build ${{matrix.target}}
         run: |
           ${{matrix.build_cmd}}
-      
+
+      - name: Debug configured android toolchain (aarch64)
+        if: matrix.target == 'android-aarch64'
+        run: |
+          echo "=== waf --zones (android) ==="
+          ./waf --zones 2>&1 | grep -aiE "ndk|clang|gcc|android" | head -40
+          echo "=== build/c4che/*.py ==="
+          for f in build/c4che/*.py; do echo "--- $f ---"; cat "$f"; done
+          echo "=== build/config.log ==="
+          cat build/config.log
+          echo "=== NDK layout ==="
+          ls android-ndk-r19c/ 2>&1 | head -20
+          ls android-ndk-r19c/sysroot/ 2>&1 | head -10
+          ls android-ndk-r19c/sysroot/usr/ 2>&1 | head -10
+          ls android-ndk-r19c/sysroot/usr/include/ 2>&1 | head -20
+          ls android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/ 2>&1 | head -20
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:

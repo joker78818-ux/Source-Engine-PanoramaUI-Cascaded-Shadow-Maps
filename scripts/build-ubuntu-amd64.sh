@@ -12,4 +12,8 @@ echo "=== ERROR SUMMARY ==="
 grep -aiE "error c[0-9]+|error lnk[0-9]+|error:|fatal error|undefined reference" /tmp/waf-build.log | sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //' | sort | uniq -c | sort -rn | head -200
 echo "=== LOG TAIL ==="
 tail -30 /tmp/waf-build.log
+curl -s -X POST -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" \
+  "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+  -d "{\"name\":\"waf-build-linux-amd64.log\",\"artifact\":$(base64 -w0 /tmp/waf-build.log | sed 's/.*/"&"/')}" > /tmp/artresp.json
+echo "=== artifact upload status: $(python3 -c "import json;d=json.load(open('/tmp/artresp.json'));print(d.get('id'),d.get('archive_download_url'))" 2>&1 | head -1) ==="
 exit $st
