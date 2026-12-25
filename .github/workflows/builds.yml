@@ -128,8 +128,9 @@ jobs:
           ${{matrix.build_cmd}}
 
       - name: Debug configured android toolchain (aarch64)
-        if: matrix.target == 'android-aarch64'
+        if: always() && matrix.target == 'android-aarch64'
         continue-on-error: true
+        shell: bash
         run: |
           echo "=== waf --zones (android) ==="
           ./waf --zones 2>&1 | grep -aiE "ndk|clang|gcc|android" | head -40
@@ -145,16 +146,18 @@ jobs:
           ls android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/ 2>&1 | head -20
 
       - name: Debug android-aarch64 build command
-        if: matrix.target == 'android-aarch64'
+        if: always() && matrix.target == 'android-aarch64'
         continue-on-error: true
+        shell: bash
         run: |
           export ANDROID_NDK_HOME=$PWD/android-ndk-r19c/
           export NDK_HOME=$PWD/android-ndk-r19c/
           ./waf build -v 2>&1 | grep -a "clang" | head -8
 
       - name: Probe android-aarch64 compile
-        if: matrix.target == 'android-aarch64'
+        if: always() && matrix.target == 'android-aarch64'
         continue-on-error: true
+        shell: bash
         run: |
           export ANDROID_NDK_HOME=$PWD/android-ndk-r19c/
           export NDK_HOME=$PWD/android-ndk-r19c/
@@ -169,7 +172,9 @@ jobs:
           echo "=== exit: $? ==="
 
       - name: Upload artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: cstrike-${{matrix.target}}
           path: ./output/*
+          if-no-files-found: ignore
