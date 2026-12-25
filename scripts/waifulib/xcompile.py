@@ -245,6 +245,10 @@ class Android:
 
 		if self.ndk_rev <= ANDROID_NDK_SYSROOT_FLAG_MAX:
 			cflags += ['--sysroot=%s' % (self.sysroot())]
+			# r19's driver does not add the unified sysroot's usr/include to the search
+			# path by itself, so point it there explicitly (r20+ drivers do this implicitly)
+			if self.ndk_rev >= ANDROID_NDK_UNIFIED_SYSROOT_MIN:
+				cflags += ['-isystem', '%s/usr/include/' % (self.sysroot())]
 		else:
 			if self.is_host():
 				cflags += [

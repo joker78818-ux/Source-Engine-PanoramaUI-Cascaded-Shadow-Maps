@@ -143,6 +143,13 @@ jobs:
           ls android-ndk-r19c/sysroot/usr/include/ 2>&1 | head -20
           ls android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/ 2>&1 | head -20
 
+      - name: Debug android-aarch64 build command
+        if: matrix.target == 'android-aarch64'
+        run: |
+          export ANDROID_NDK_HOME=$PWD/android-ndk-r19c/
+          export NDK_HOME=$PWD/android-ndk-r19c/
+          ./waf build -v 2>&1 | grep -a "clang" | head -8
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
