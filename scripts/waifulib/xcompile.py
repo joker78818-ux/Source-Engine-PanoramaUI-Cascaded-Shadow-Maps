@@ -369,11 +369,17 @@ def configure(conf):
 		conf.env.LDFLAGS += android.ldflags()
 		if android.is_clang():
 			# r19+ NDKs dropped gnustl in favour of libc++
-			conf.env.INCLUDES += [
-				os.path.abspath(os.path.join(android.ndk_home, 'sources', 'cxx-stl', 'llvm-libc++', 'include')),
-				os.path.abspath(os.path.join(android.ndk_home, 'sources', 'cxx-stl', 'llvm-libc++abi', 'include')),
-				os.path.abspath(os.path.join(android.ndk_home, 'sources', 'cxx-stl', 'llvm-libc++', 'libs', stlarch, 'include'))
-			]
+			if android.ndk_rev < ANDROID_NDK_UNIFIED_SYSROOT_MIN:
+				conf.env.INCLUDES += [
+					os.path.abspath(os.path.join(android.ndk_home, 'sources', 'cxx-stl', 'llvm-libc++', 'include')),
+					os.path.abspath(os.path.join(android.ndk_home, 'sources', 'cxx-stl', 'llvm-libc++abi', 'include')),
+					os.path.abspath(os.path.join(android.ndk_home, 'sources', 'cxx-stl', 'llvm-libc++', 'libs', stlarch, 'include'))
+				]
+			# r15+ keep libc++ inside the unified sysroot (usr/include/c++/v1), which the
+			# clang driver already searches. The legacy sources/cxx-stl/llvm-libc++/include
+			# tree additionally ships C-header wrappers (stdio.h, string.h, float.h, ...)
+			# that shadow the bionic sysroot headers and break them -- size_t, ptrdiff_t
+			# and FLT_MAX end up undefined -- so it must not be put on the include path.
 			conf.env.STLIBPATH += [
 				os.path.abspath(os.path.join(android.ndk_home, 'sources','cxx-stl','llvm-libc++','libs',stlarch)),
 				os.path.abspath(os.path.join(android.ndk_home, 'sources','cxx-stl','llvm-libc++abi','libs',stlarch))
