@@ -16,6 +16,14 @@ def build(bld):
 	# (scripts/dev/fetch_v8_deps.ps1 -Arch x86; the NuGet x64 package for 7.3.492 ships no binaries),
 	# so the panorama projects are 32-bit only.  A 64-bit build skips them, and the engine reports the
 	# UI client module as unavailable and keeps running (see the check in Host_Init).
+	# Windows-only port: the text backend is DirectWrite, the video player is Media Foundation and
+	# the V8 prebuilts are fetched for Windows only (scripts/dev/fetch_v8_deps.ps1), so non-Windows
+	# targets skip the panorama projects entirely.
+	if bld.env.DEST_OS != 'win32':
+		from waflib import Logs
+		Logs.warn('panorama: skipped on non-Windows platforms (Windows-only port)')
+		return
+
 	if bld.env.DEST_CPU in ('x86_64', 'amd64'):
 		from waflib import Logs
 		Logs.warn('panorama: skipped in 64-bit builds (no x64 prebuilt V8)')

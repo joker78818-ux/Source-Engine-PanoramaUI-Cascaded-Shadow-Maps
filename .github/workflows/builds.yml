@@ -6,6 +6,7 @@ on:
 jobs:
   builds-linux:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - target: linux-i386-dedicated
@@ -47,16 +48,17 @@ jobs:
 
   builds-windows:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - target: windows-i386-dedicated
             build_cmd: |
               ./waf.bat configure -T release --build-games=cstrike -4 -d --disable-warns --prefix="./output"
-              ./waf.bat install
+              ./waf.bat install -k
           - target: windows-amd64-dedicated
             build_cmd: |
               ./waf.bat configure -T release --build-games=cstrike -d --disable-warns --prefix="./output"
-              ./waf.bat install
+              ./waf.bat install -k
           # - target: windows-i386
           #   build_cmd: |
           #     ./waf.bat configure -T release --build-games=cstrike -4 --enable-opus --disable-warns --prefix="./output"
@@ -64,7 +66,7 @@ jobs:
           - target: windows-amd64
             build_cmd: |
               ./waf.bat configure -T release --build-games=cstrike --enable-opus --disable-warns --prefix="./output"
-              ./waf.bat install
+              ./waf.bat install -k
     name: Build ${{matrix.target}}
     runs-on: windows-latest
 
@@ -88,6 +90,7 @@ jobs:
 
   builds-android:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - target: android-armv7a

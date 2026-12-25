@@ -663,7 +663,12 @@ static LONG CALLBACK SEProbeVectoredHandler( PEXCEPTION_POINTERS pInfo )
 			SEProbeWriteWin32( szLine );
 		}
 
+		// x64 _CONTEXT has Rsp, not Esp (the x86 field name)
+#if defined( PLATFORM_64BITS ) || defined( _WIN64 )
+		uintp *pStack = (uintp *)pInfo->ContextRecord->Rsp;
+#else
 		uintp *pStack = (uintp *)pInfo->ContextRecord->Esp;
+#endif
 		for ( int i = 0; i < 40; i++ )
 		{
 			uintp nAddr = pStack[ i ];

@@ -9,6 +9,9 @@
 #include "tier0/dbg.h"
 #include "tier1/strtools.h"
 
+// GCC 13+ no longer pulls <climits> in transitively (INT_MAX used below)
+#include <climits>
+
 
 //-----------------------------------------------------------------------------
 // Purpose: determine if a uchar32 represents a valid Unicode code point
