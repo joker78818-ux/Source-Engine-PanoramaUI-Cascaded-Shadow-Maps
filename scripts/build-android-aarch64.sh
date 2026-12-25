@@ -7,6 +7,6 @@ wget https://dl.google.com/android/repository/android-ndk-r19c-linux-x86_64.zip 
 unzip android-ndk-r19c-linux-x86_64.zip
 export ANDROID_NDK_HOME=$PWD/android-ndk-r19c/
 export NDK_HOME=$PWD/android-ndk-r19c/
-./waf configure -T debug --android=aarch64,4.9,21 --togles --disable-warns --prefix=./output &&
+./waf configure -T debug --android=aarch64,4.9,21 --togles --disable-warns --prefix=./output || { echo "=== config.log ==="; cat build/config.log; exit 1; }
 ./waf build -k &&
 ./waf install
