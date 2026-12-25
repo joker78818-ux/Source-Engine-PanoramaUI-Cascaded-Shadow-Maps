@@ -172,7 +172,7 @@ jobs:
           echo "=== exit: $? ==="
 
       - name: Reproduce aarch64 compile with real flags
-        if: matrix.target == 'android-aarch64'
+        if: always() && matrix.target == 'android-aarch64'
         continue-on-error: true
         shell: bash
         run: |
