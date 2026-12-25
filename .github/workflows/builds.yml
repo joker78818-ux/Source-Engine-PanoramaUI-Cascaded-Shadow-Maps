@@ -136,6 +136,8 @@ jobs:
           ./waf --zones 2>&1 | grep -aiE "ndk|clang|gcc|android" | head -40
           echo "=== build/c4che/*.py ==="
           for f in build/c4che/*.py; do echo "--- $f ---"; cat "$f"; done
+          echo "=== grep CXXFLAGS/CFLAGS/INCLUDES/CPPPATH ==="
+          grep -aE "CXXFLAGS|CFLAGS|INCLUDES|CPPPATH|DEFINES|LIB_INCLUDES|CXX|cxx" build/c4che/*.py | head -60
           echo "=== build/config.log ==="
           cat build/config.log
           echo "=== NDK layout ==="
@@ -179,8 +181,7 @@ jobs:
           export ANDROID_NDK_HOME=$PWD/android-ndk-r19c/
           export NDK_HOME=$PWD/android-ndk-r19c/
           CLANG=android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang++
-          echo '#include <cstddef>
-          size_t x;' > /tmp/r.cpp
+          printf '#include <cstddef>\nsize_t x;\n' > /tmp/r.cpp
           echo "=== build-style flags ==="
           $CLANG --sysroot=$PWD/android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot \
             -isystem $PWD/android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/ \
@@ -198,6 +199,23 @@ jobs:
             -DGNUC -DNO_HOOK_MALLOC -DNO_MEMOVERRIDE_NEW_DELETE=1 -DNDEBUG \
             -c /tmp/r.cpp -o /tmp/r.o 2>&1 | head -15
           echo "=== exit: $? ==="
+          echo "=== real source (tier0/vcrmode_posix.cpp) ==="
+          $CLANG --sysroot=$PWD/android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot \
+            -isystem $PWD/android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/ \
+            -I$PWD/android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/android \
+            -DANDROID -D__ANDROID__ -stdlib=libc++ -MMD -fno-strict-aliasing -fvisibility=hidden -g -O0 -pipe -fPIC \
+            -L$PWD/lib/android/aarch64/ -pthread -I$PWD/thirdparty/curl/include -I$PWD/thirdparty/SDL \
+            -I$PWD/thirdparty/openal-soft/include/ -I$PWD/thirdparty/fontconfig -I$PWD/thirdparty/freetype/include \
+            -llog -lz -funwind-tables -fsigned-char -std=c++11 -fpermissive -w -fPIC -static-libstdc++ \
+            -Itier0 -I../tier0 -Ipublic -I../public -Ipublic/tier0 -I../public/tier0 \
+            -I../android-ndk-r19c/sources/cxx-stl/llvm-libc++/include \
+            -I../android-ndk-r19c/sources/cxx-stl/llvm-libc++abi/include \
+            -I../android-ndk-r19c/sources/cxx-stl/llvm-libc++/libs/arm64-v8a/include \
+            -I../common -DDX_TO_GL_ABSTRACTION -DGL_GLEXT_PROTOTYPES -DBINK_VIDEO -DTOGLES -DUSE_SDL=1 \
+            -DPLATFORM_64BITS=1 -DANDROID=1 -D_ANDROID=1 -DLINUX=1 -D_LINUX=1 -DPOSIX=1 -D_POSIX=1 \
+            -DGNUC -DNO_HOOK_MALLOC -DNO_MEMOVERRIDE_NEW_DELETE=1 -DNDEBUG \
+            -c ../tier0/vcrmode_posix.cpp -o /tmp/r2.o 2>&1 | head -20
+          echo "=== real source exit: $? ==="
           echo "=== cstddef -> stddef.h trace ==="
           $CLANG --sysroot=$PWD/android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot \
             -isystem $PWD/android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/ \
