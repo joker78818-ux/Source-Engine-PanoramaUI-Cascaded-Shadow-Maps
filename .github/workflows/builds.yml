@@ -171,6 +171,41 @@ jobs:
           $CLANG --sysroot=$SYSROOT -isystem $SYSROOT/usr/include/ -c /tmp/probe.cpp -o /tmp/probe.o 2>&1 | head -10
           echo "=== exit: $? ==="
 
+      - name: Reproduce aarch64 compile with real flags
+        if: matrix.target == 'android-aarch64'
+        continue-on-error: true
+        shell: bash
+        run: |
+          export ANDROID_NDK_HOME=$PWD/android-ndk-r19c/
+          export NDK_HOME=$PWD/android-ndk-r19c/
+          CLANG=android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang++
+          echo '#include <cstddef>
+          size_t x;' > /tmp/r.cpp
+          echo "=== build-style flags ==="
+          $CLANG --sysroot=$PWD/android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot \
+            -isystem $PWD/android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/ \
+            -I$PWD/android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/android \
+            -DANDROID -D__ANDROID__ -stdlib=libc++ -MMD -fno-strict-aliasing -fvisibility=hidden -g -O0 -pipe -fPIC \
+            -L$PWD/lib/android/aarch64/ -pthread -I$PWD/thirdparty/curl/include -I$PWD/thirdparty/SDL \
+            -I$PWD/thirdparty/openal-soft/include/ -I$PWD/thirdparty/fontconfig -I$PWD/thirdparty/freetype/include \
+            -llog -lz -funwind-tables -fsigned-char -std=c++11 -fpermissive -w -fPIC -static-libstdc++ \
+            -Itier0 -I../tier0 -Ipublic -I../public -Ipublic/tier0 -I../public/tier0 \
+            -I../android-ndk-r19c/sources/cxx-stl/llvm-libc++/include \
+            -I../android-ndk-r19c/sources/cxx-stl/llvm-libc++abi/include \
+            -I../android-ndk-r19c/sources/cxx-stl/llvm-libc++/libs/arm64-v8a/include \
+            -I../common -DDX_TO_GL_ABSTRACTION -DGL_GLEXT_PROTOTYPES -DBINK_VIDEO -DTOGLES -DUSE_SDL=1 \
+            -DPLATFORM_64BITS=1 -DANDROID=1 -D_ANDROID=1 -DLINUX=1 -D_LINUX=1 -DPOSIX=1 -D_POSIX=1 \
+            -DGNUC -DNO_HOOK_MALLOC -DNO_MEMOVERRIDE_NEW_DELETE=1 -DNDEBUG \
+            -c /tmp/r.cpp -o /tmp/r.o 2>&1 | head -15
+          echo "=== exit: $? ==="
+          echo "=== cstddef -> stddef.h trace ==="
+          $CLANG --sysroot=$PWD/android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot \
+            -isystem $PWD/android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/ \
+            -I$PWD/android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/android \
+            -stdlib=libc++ -H -c /tmp/r.cpp -o /tmp/r.o 2>&1 | grep -aiE "stddef|stdint|float" | head -10
+          echo "=== ls android dir ==="
+          ls android-ndk-r19c/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/android/ | head -20
+
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v4
